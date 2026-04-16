@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Specifically for You</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Library to convert HTML to Image -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@300;500&display=swap');
+
+        body {
+            background: radial-gradient(circle, #fff0f5 0%, #ffe4e1 100%);
+            color: #d02090;
+            font-family: 'Quicksand', sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .heart-container {
+            position: relative;
+            text-align: center;
+            padding: 2.5rem 1.5rem;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(255, 105, 180, 0.2);
+            border: 2px solid rgba(255, 182, 193, 0.5);
+            width: 320px;
+            max-width: 90vw;
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #qrcode {
+            background: white;
+            padding: 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: inline-block;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .main-heart {
+            fill: #ff1493;
+            filter: drop-shadow(0 0 15px rgba(255, 20, 147, 0.4));
+            animation: beat 1s infinite alternate;
+        }
+
+        @keyframes beat {
+            to { transform: scale(1.15); }
+        }
+
+        .hidden { display: none; }
+
+        .loading-bar {
+            width: 180px;
+            height: 6px;
+            background: #ffd1dc;
+            border-radius: 10px;
+            margin: 20px auto;
+            overflow: hidden;
+        }
+
+        .loading-progress {
+            width: 0%;
+            height: 100%;
+            background: #ff1493;
+            transition: width 0.5s ease;
+        }
+
+        .action-btn {
+            background: #ff1493;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            box-shadow: 0 4px 15px rgba(255, 20, 147, 0.3);
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+
+        .secondary-btn {
+            background: white;
+            color: #ff1493;
+            border: 1px solid #ff1493;
+        }
+
+        .romantic-text {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            color: #ff1493;
+            margin-bottom: 0.5rem;
+        }
+
+        #copy-toast {
+            position: fixed;
+            bottom: 20px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="floating-hearts" id="hearts-bg"></div>
+    <div id="copy-toast">Link copied!</div>
+
+    <div id="capture-area">
+        <!-- Initial Phase -->
+        <div id="setup-screen" class="heart-container">
+            <h2 class="text-xl font-medium mb-2">A Gift for You</h2>
+            <div id="status-msg" class="text-sm italic opacity-80">Preparing...</div>
+            
+            <div id="loader" class="loading-bar">
+                <div id="progress" class="loading-progress"></div>
+            </div>
+
+            <div id="qrcode-wrapper" class="hidden mt-4">
+                <div id="qrcode" onclick="triggerLove()"></div>
+                <p class="mt-4 text-xs font-bold text-pink-500 uppercase tracking-widest">
+                    Scan or Tap Me
+                </p>
+            </div>
+        </div>
+
+        <!-- The Revealed Love Phase -->
+        <div id="final-screen" class="heart-container hidden">
+            <svg class="main-heart w-20 h-20 mb-4" viewBox="0 0 24 24">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            <h1 class="romantic-text">You Are Mine</h1>
+            <p class="text-gray-600 text-sm mb-4 px-4 leading-relaxed">
+                Every heartbeat of mine <br>
+                belongs only to you.
+            </p>
+            
+            <div class="space-y-1 text-xs italic text-pink-400">
+                <p>♥ Forever yours</p>
+                <p>♥ My everything</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controls -->
+    <div id="controls" class="fixed bottom-8 hidden flex flex-col items-center gap-3 w-64">
+        <button onclick="downloadImage()" class="action-btn">
+            1. Download Photo
+        </button>
+        <button onclick="copyToClipboard()" class="action-btn secondary-btn">
+            2. Copy Link to Paste
+        </button>
+        <p class="text-[10px] text-center opacity-60 leading-tight">
+            Send the photo to Telegram,<br>then paste the link as the caption!
+        </p>
+    </div>
+
+    <script>
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.innerHTML = '❤️';
+            heart.style.position = 'fixed';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.top = '110vh';
+            heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            heart.style.opacity = Math.random();
+            heart.style.zIndex = '-1';
+            heart.style.transition = `transform ${Math.random() * 3 + 2}s linear, opacity 2s`;
+            
+            document.getElementById('hearts-bg').appendChild(heart);
+            setTimeout(() => {
+                heart.style.transform = `translateY(-120vh) rotate(${Math.random() * 360}deg)`;
+            }, 100);
+            setTimeout(() => heart.remove(), 5000);
+        }
+
+        setInterval(createHeart, 300);
+
+        const qr = new QRCode(document.getElementById("qrcode"), {
+            text: window.location.href, 
+            width: 180,
+            height: 180,
+            colorDark : "#ff1493",
+            colorLight : "#ffffff",
+            correctLevel : QRCode.CorrectLevel.H
+        });
+
+        window.onload = () => {
+            const progress = document.getElementById('progress');
+            const steps = ["33%", "66%", "100%"];
+            let i = 0;
+            const interval = setInterval(() => {
+                if (i < steps.length) {
+                    progress.style.width = steps[i];
+                    i++;
+                } else {
+                    clearInterval(interval);
+                    document.getElementById('loader').classList.add('hidden');
+                    document.getElementById('qrcode-wrapper').classList.remove('hidden');
+                    document.getElementById('controls').classList.remove('hidden');
+                }
+            }, 600);
+        };
+
+        function triggerLove() {
+            const setup = document.getElementById('setup-screen');
+            const final = document.getElementById('final-screen');
+            setup.style.opacity = "0";
+            setTimeout(() => {
+                setup.classList.add('hidden');
+                final.classList.remove('hidden');
+                final.style.display = 'flex';
+            }, 500);
+        }
+
+        async function downloadImage() {
+            const area = document.getElementById('capture-area');
+            const canvas = await html2canvas(area, { backgroundColor: null, scale: 2 });
+            const link = document.createElement('a');
+            link.download = 'love-qr.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        function copyToClipboard() {
+            const url = window.location.href;
+            const el = document.createElement('textarea');
+            el.value = url;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            
+            const toast = document.getElementById('copy-toast');
+            toast.style.opacity = "1";
+            setTimeout(() => toast.style.opacity = "0", 2000);
+        }
+    </script>
+</body>
+</html>
